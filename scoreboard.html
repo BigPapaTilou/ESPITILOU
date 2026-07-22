@@ -10,7 +10,6 @@
   :root{
     --bg:#0a0d12;
     --panel:#12161d;
-    --panel-2:#171c25;
     --line:#232a35;
     --amber:#f5a623;
     --amber-dim:#8a6a2c;
@@ -27,9 +26,8 @@
     font-family:'Inter',sans-serif;
     overflow:hidden;
   }
-  /* Top bar */
   #topbar{
-    position:fixed; top:0; left:0; right:0; height:9vh; z-index:20;
+    position:fixed; top:0; left:0; right:0; height:12vh; z-index:20;
     display:flex; align-items:center; justify-content:space-between;
     padding:0 3vw;
     background:linear-gradient(180deg, #0d1117 0%, #0a0d12 100%);
@@ -37,124 +35,103 @@
     box-shadow:0 4px 20px rgba(0,0,0,.5);
   }
   #topbar .brand{
-    font-family:'Teko',sans-serif;
-    font-weight:700;
-    font-size:4.2vh;
+    font-family:'Teko',sans-serif; font-weight:700; font-size:5vh;
     letter-spacing:0.04em;
-    color:var(--text);
   }
   #topbar .brand span{ color:var(--amber); }
+  #topbar .right{ text-align:right; }
   #clock{
-    font-family:'Teko',sans-serif;
-    font-size:4.2vh;
-    font-weight:500;
-    color:var(--text-dim);
-    letter-spacing:0.03em;
+    font-family:'Teko',sans-serif; font-size:5vh; font-weight:500;
+    color:var(--text); letter-spacing:0.03em; line-height:1;
   }
-  #status-dot{
-    display:inline-block; width:0.9vh; height:0.9vh; border-radius:50%;
-    background:var(--teal); margin-right:1vh; box-shadow:0 0 8px var(--teal);
-    animation:pulse 2s infinite;
-  }
-  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
-
-  /* Scroll viewport */
-  #viewport{
-    position:absolute; top:9vh; left:0; right:0; bottom:0;
-    overflow:hidden;
-  }
-  #track{
-    position:absolute; top:0; left:0; width:100%;
-    will-change: transform;
+  #date{
+    font-size:1.6vh; color:var(--text-dim); text-transform:uppercase;
+    letter-spacing:0.12em;
   }
 
-  .section-header{
-    display:flex; align-items:baseline; gap:1.2vh;
-    padding:2.4vh 3vw 1vh 3vw;
+  #stage{
+    position:absolute; top:12vh; left:0; right:0; bottom:0;
+    display:flex; align-items:center;
   }
-  .section-header .tag{
-    font-family:'Teko',sans-serif; font-weight:600;
-    font-size:3.6vh; letter-spacing:0.08em; color:var(--amber);
-    text-transform:uppercase;
+  #rail{
+    display:flex; align-items:stretch;
+    will-change:transform;
+    padding:0 2vh;
   }
-  .section-header .sub{
-    font-size:1.6vh; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.12em;
-  }
-  .section-header::after{
-    content:""; flex:1; height:1px; background:var(--line); margin-left:1vh;
-  }
-
-  .grid{
-    display:grid;
-    grid-template-columns:repeat(3, 1fr);
-    gap:1.4vh;
-    padding:0 3vw 1vh 3vw;
-  }
-  .grid.golf{ grid-template-columns: 1fr; }
 
   .card{
+    flex:0 0 auto;
+    width:34vh;
+    height:76vh;
     background:var(--panel);
     border:1px solid var(--line);
-    border-radius:10px;
-    padding:1.6vh 2vh;
+    border-radius:12px;
+    margin:0 1vh;
+    padding:1.6vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
     position:relative;
-    overflow:hidden;
   }
   .card.live{
     border-color:var(--amber-dim);
-    background:linear-gradient(135deg, var(--panel) 60%, #1c1408 100%);
+    background:linear-gradient(160deg, var(--panel) 55%, #1c1408 100%);
   }
-  .card .meta{
-    display:flex; justify-content:space-between; align-items:center;
-    font-size:1.5vh; color:var(--text-dim); text-transform:uppercase;
-    letter-spacing:0.08em; margin-bottom:1vh;
+  .league-tag{
+    align-self:flex-start;
+    font-family:'Teko',sans-serif; font-size:2.1vh; font-weight:600;
+    letter-spacing:0.1em; color:var(--amber);
+    background:rgba(245,166,35,0.1); border:1px solid var(--amber-dim);
+    padding:0.3vh 1vh; border-radius:20px;
   }
-  .card .meta .live-tag{
-    color:var(--live); font-weight:700; display:flex; align-items:center; gap:0.6vh;
+  .status-line{
+    display:flex; align-items:center; gap:0.6vh; justify-content:center;
+    font-size:1.6vh; color:var(--text-dim); text-transform:uppercase;
+    letter-spacing:0.08em; margin:1vh 0;
   }
-  .card .meta .live-tag .dot{
-    width:0.8vh; height:0.8vh; border-radius:50%; background:var(--live);
+  .status-line .dot{
+    width:0.9vh; height:0.9vh; border-radius:50%; background:var(--live);
     animation:pulse 1.4s infinite;
   }
-  .team-row{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:0.5vh 0;
-  }
-  .team-row + .team-row{ border-top:1px solid var(--line); margin-top:0.5vh; padding-top:1vh; }
-  .team-left{ display:flex; align-items:center; gap:1.2vh; min-width:0; }
-  .team-left img{
-    width:4.4vh; height:4.4vh; object-fit:contain;
-    filter:drop-shadow(0 0 4px rgba(0,0,0,.6));
-  }
-  .team-name{
-    font-size:2vh; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .team-rank{
-    color:var(--amber); font-size:1.5vh; font-weight:700; margin-right:0.4vh;
-  }
-  .team-score{
-    font-family:'Teko',sans-serif; font-size:3.4vh; font-weight:600;
-    min-width:5vh; text-align:right;
-  }
-  .team-row.winner .team-score{ color:var(--amber); }
-  .team-row.loser .team-name, .team-row.loser .team-score{ color:var(--text-dim); }
+  .status-line.live{ color:var(--live); font-weight:700; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
 
-  .empty{
-    padding:2vh 3vw; color:var(--text-dim); font-size:1.8vh; font-style:italic;
+  .team-block{
+    display:flex; flex-direction:column; align-items:center; gap:0.8vh;
+    flex:1; justify-content:center;
+  }
+  .team-block img{
+    width:9vh; height:9vh; object-fit:contain;
+    filter:drop-shadow(0 0 6px rgba(0,0,0,.6));
+  }
+  .team-block .name{
+    font-size:2vh; font-weight:600; text-align:center;
+  }
+  .team-block .rank{ color:var(--amber); font-size:1.6vh; font-weight:700; }
+  .team-block .score{
+    font-family:'Teko',sans-serif; font-size:5.5vh; font-weight:600; line-height:1;
+  }
+  .team-block.winner .score{ color:var(--amber); }
+  .team-block.loser{ opacity:0.55; }
+
+  .vs-divider{
+    text-align:center; font-family:'Teko',sans-serif; font-size:2.2vh;
+    color:var(--text-dim); letter-spacing:0.1em; margin:0.6vh 0;
   }
 
-  /* Golf */
-  .golf-list{ background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  /* Golf card */
+  .card.golf .headline{
+    font-family:'Teko',sans-serif; font-size:2.6vh; font-weight:600;
+    text-align:center; margin-bottom:1vh; color:var(--text);
+  }
   .golf-row{
-    display:grid; grid-template-columns: 5vh 1fr 8vh 8vh; align-items:center;
-    padding:1.2vh 2vh; font-size:2vh;
-    border-bottom:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:1.9vh; padding:0.8vh 0; border-bottom:1px solid var(--line);
   }
   .golf-row:last-child{ border-bottom:none; }
-  .golf-row .pos{ color:var(--amber); font-family:'Teko',sans-serif; font-size:2.6vh; font-weight:600; }
-  .golf-row .player{ font-weight:600; }
-  .golf-row .thru{ color:var(--text-dim); text-align:right; font-size:1.7vh; }
-  .golf-row .score{ font-family:'Teko',sans-serif; font-size:2.8vh; text-align:right; font-weight:600; }
+  .golf-row .pos{ color:var(--amber); font-family:'Teko',sans-serif; font-size:2.2vh; width:4vh; }
+  .golf-row .player{ flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .golf-row .score{ font-family:'Teko',sans-serif; font-size:2.4vh; font-weight:600; }
   .golf-row .score.under{ color:var(--teal); }
   .golf-row .score.over{ color:var(--live); }
 
@@ -168,29 +145,35 @@
   }
   @keyframes spin{ to{ transform:rotate(360deg); } }
   #loading .msg{ color:var(--text-dim); font-size:1.8vh; letter-spacing:0.1em; text-transform:uppercase; }
+
+  #empty-msg{
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    color:var(--text-dim); font-size:2.4vh; text-align:center; padding:0 4vw;
+  }
 </style>
 </head>
 <body>
 
 <div id="topbar">
   <div class="brand">SPORTS<span>BOARD</span></div>
-  <div><span id="status-dot"></span></div>
-  <div id="clock">--:--</div>
-</div>
-
-<div id="viewport">
-  <div id="track">
-    <div id="content"></div>
+  <div class="right">
+    <div id="clock">--:--</div>
+    <div id="date">--</div>
   </div>
 </div>
 
+<div id="stage">
+  <div id="rail"></div>
+</div>
+
+<div id="empty-msg">Aucun événement à afficher pour le moment.</div>
 <div id="loading"><div class="spin"></div><div class="msg">Chargement des scores…</div></div>
 
 <script>
 // ---------- CONFIG ----------
-const REFRESH_MS = 60000;      // refresh data every 60s
-const SCROLL_PX_PER_SEC = 28;  // auto-scroll speed
-const PAUSE_AT_ENDS_MS = 2500; // pause briefly at top/bottom
+const REFRESH_MS = 60000;
+const PIXELS_PER_SEC = 60;
+const PARIS_TZ = 'Europe/Paris';
 
 const ENDPOINTS = {
   nfl:   'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',
@@ -199,12 +182,23 @@ const ENDPOINTS = {
   golf:  'https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard'
 };
 
-function fmtClock(){
-  const d = new Date();
-  return d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+function parisTime(d){
+  return d.toLocaleTimeString('fr-FR', {timeZone: PARIS_TZ, hour:'2-digit', minute:'2-digit'});
 }
-setInterval(()=>{ document.getElementById('clock').textContent = fmtClock(); }, 1000);
-document.getElementById('clock').textContent = fmtClock();
+function parisDate(d){
+  return d.toLocaleDateString('fr-FR', {timeZone: PARIS_TZ, weekday:'long', day:'numeric', month:'long'});
+}
+function parisShortDate(d){
+  return d.toLocaleDateString('fr-FR', {timeZone: PARIS_TZ, day:'2-digit', month:'2-digit'});
+}
+
+function tickClock(){
+  const now = new Date();
+  document.getElementById('clock').textContent = parisTime(now);
+  document.getElementById('date').textContent = parisDate(now);
+}
+setInterval(tickClock, 1000);
+tickClock();
 
 async function fetchJSON(url){
   try{
@@ -217,29 +211,33 @@ async function fetchJSON(url){
   }
 }
 
-function logoImg(url, alt){
+function logoImg(url){
   return `<img src="${url||''}" alt="" onerror="this.style.visibility='hidden'">`;
 }
 
-function renderGameCard(ev, sportKey){
+// Returns {html, date} or null
+function buildGameCard(ev, sportKey){
   const comp = ev.competitions && ev.competitions[0];
-  if(!comp) return '';
+  if(!comp) return null;
   const competitors = comp.competitors || [];
   const home = competitors.find(c=>c.homeAway==='home') || competitors[0];
   const away = competitors.find(c=>c.homeAway==='away') || competitors[1];
-  if(!home || !away) return '';
+  if(!home || !away) return null;
 
+  const eventDate = new Date(ev.date);
   const status = comp.status || {};
-  const state = status.type ? status.type.state : 'pre'; // pre, in, post
+  const state = status.type ? status.type.state : 'pre';
   const isLive = state === 'in';
   const isFinal = state === 'post';
-  let statusText = '';
+
+  let statusHTML;
   if(state === 'pre'){
-    statusText = ev.date ? new Date(ev.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '';
+    statusHTML = `${parisShortDate(eventDate)} · ${parisTime(eventDate)}`;
   } else if(isLive){
-    statusText = (status.type && status.type.shortDetail) ? status.type.shortDetail : 'EN DIRECT';
+    const short = (status.type && status.type.shortDetail) ? status.type.shortDetail : 'EN DIRECT';
+    statusHTML = `<span class="dot"></span>${short}`;
   } else {
-    statusText = 'FINAL';
+    statusHTML = 'FINAL';
   }
 
   const homeScore = parseInt(home.score||0,10);
@@ -249,73 +247,63 @@ function renderGameCard(ev, sportKey){
 
   function rankTag(c){
     const r = c.curatedRank && c.curatedRank.current;
-    if(r && r <= 25) return `<span class="team-rank">#${r}</span>`;
-    return '';
+    return (r && r <= 25) ? `<div class="rank">#${r}</div>` : '';
   }
-
-  function teamRow(c, isWinner, isLoser){
+  function teamBlock(c, isWinner, isLoser){
     const team = c.team || {};
     const logo = team.logo || (team.logos && team.logos[0] && team.logos[0].href) || '';
     const name = team.shortDisplayName || team.displayName || team.name || '?';
     const score = (state==='pre') ? '' : (c.score ?? '0');
-    return `<div class="team-row ${isWinner?'winner':''} ${isLoser?'loser':''}">
-      <div class="team-left">${logoImg(logo)}${rankTag(c)}<span class="team-name">${name}</span></div>
-      <div class="team-score">${score}</div>
+    return `<div class="team-block ${isWinner?'winner':''} ${isLoser?'loser':''}">
+      ${logoImg(logo)}
+      ${rankTag(c)}
+      <div class="name">${name}</div>
+      <div class="score">${score}</div>
     </div>`;
   }
 
-  return `<div class="card ${isLive?'live':''}">
-    <div class="meta">
-      <span>${sportKey}</span>
-      <span class="${isLive?'live-tag':''}">${isLive?'<span class="dot"></span>':''}${statusText}</span>
-    </div>
-    ${teamRow(away, awayWin, homeWin)}
-    ${teamRow(home, homeWin, awayWin)}
+  const html = `<div class="card ${isLive?'live':''}">
+    <span class="league-tag">${sportKey}</span>
+    <div class="status-line ${isLive?'live':''}">${statusHTML}</div>
+    ${teamBlock(away, awayWin, homeWin)}
+    <div class="vs-divider">@</div>
+    ${teamBlock(home, homeWin, awayWin)}
   </div>`;
+
+  return {html, date: eventDate};
 }
 
-function renderSection(label, sub, eventsHTML, gridClass=''){
-  const body = eventsHTML.length
-    ? `<div class="grid ${gridClass}">${eventsHTML.join('')}</div>`
-    : `<div class="empty">Aucun match programmé actuellement.</div>`;
-  return `<div class="section-header"><span class="tag">${label}</span><span class="sub">${sub}</span></div>${body}`;
-}
-
-function renderGolf(data){
-  if(!data || !data.events || !data.events.length){
-    return renderSection('GOLF', 'PGA TOUR', []);
-  }
+function buildGolfCard(data){
+  if(!data || !data.events || !data.events.length) return null;
   const ev = data.events[0];
+  const eventDate = new Date(ev.date);
   const comp = ev.competitions && ev.competitions[0];
   let competitors = (comp && comp.competitors) || [];
-  competitors = competitors.slice().sort((a,b)=>{
-    const oa = a.order ?? 999, ob = b.order ?? 999;
-    return oa - ob;
-  }).slice(0, 10);
-
-  if(!competitors.length){
-    return renderSection('GOLF', ev.name || 'PGA TOUR', []);
-  }
+  competitors = competitors.slice().sort((a,b)=>(a.order??999)-(b.order??999)).slice(0,6);
+  if(!competitors.length) return null;
 
   const rows = competitors.map(c=>{
     const athlete = (c.athlete && c.athlete.displayName) || 'Joueur';
-    const scoreObj = (c.statistics && c.statistics.find(s=>s.name==='scoreToPar')) || null;
-    let scoreDisplay = c.score !== undefined ? c.score : (scoreObj ? scoreObj.displayValue : 'E');
+    let scoreDisplay = c.score !== undefined ? c.score : 'E';
     if(scoreDisplay === 0 || scoreDisplay === '0') scoreDisplay = 'E';
     const numeric = typeof scoreDisplay === 'string' ? parseInt(scoreDisplay,10) : scoreDisplay;
     const cls = numeric < 0 ? 'under' : (numeric > 0 ? 'over' : '');
     const pos = c.status && c.status.position ? c.status.position.displayName : '-';
-    const thru = c.status && c.status.thru ? `THRU ${c.status.thru}` : (c.status && c.status.displayValue) || '';
     return `<div class="golf-row">
       <div class="pos">${pos}</div>
       <div class="player">${athlete}</div>
-      <div class="thru">${thru}</div>
       <div class="score ${cls}">${scoreDisplay}</div>
     </div>`;
   }).join('');
 
-  return `<div class="section-header"><span class="tag">GOLF</span><span class="sub">${ev.name || 'PGA TOUR'}</span></div>
-    <div class="golf-list">${rows}</div>`;
+  const html = `<div class="card golf">
+    <span class="league-tag">GOLF</span>
+    <div class="headline">${ev.name || 'PGA TOUR'}</div>
+    <div>${rows}</div>
+    <div class="status-line">${parisShortDate(eventDate)} · ${parisTime(eventDate)}</div>
+  </div>`;
+
+  return {html, date: eventDate};
 }
 
 async function loadAll(){
@@ -326,75 +314,77 @@ async function loadAll(){
     fetchJSON(ENDPOINTS.golf)
   ]);
 
-  function byKickoff(a, b){
-    return new Date(a.date) - new Date(b.date);
-  }
+  let items = [];
 
-  const nflEvents = nfl && nfl.events ? nfl.events.slice().sort(byKickoff) : [];
-  const mlbEvents = mlb && mlb.events ? mlb.events.slice().sort(byKickoff) : [];
-  const nflCards = nflEvents.map(ev=>renderGameCard(ev,'NFL')).filter(Boolean);
-  const mlbCards = mlbEvents.map(ev=>renderGameCard(ev,'MLB')).filter(Boolean);
+  if(nfl && nfl.events) nfl.events.forEach(ev=>{
+    const c = buildGameCard(ev, 'NFL'); if(c) items.push(c);
+  });
+  if(mlb && mlb.events) mlb.events.forEach(ev=>{
+    const c = buildGameCard(ev, 'MLB'); if(c) items.push(c);
+  });
+  if(ncaaf && ncaaf.events) ncaaf.events.forEach(ev=>{
+    const comp = ev.competitions && ev.competitions[0];
+    const competitors = (comp && comp.competitors) || [];
+    const ranked = competitors.some(c => c.curatedRank && c.curatedRank.current && c.curatedRank.current <= 25);
+    if(ranked){ const c = buildGameCard(ev, 'NCAAF'); if(c) items.push(c); }
+  });
+  const golfCard = buildGolfCard(golf);
+  if(golfCard) items.push(golfCard);
 
-  let ncaafCards = [];
-  if(ncaaf && ncaaf.events){
-    ncaafCards = ncaaf.events.filter(ev=>{
-      const comp = ev.competitions && ev.competitions[0];
-      if(!comp) return false;
-      const competitors = comp.competitors || [];
-      return competitors.some(c => c.curatedRank && c.curatedRank.current && c.curatedRank.current <= 25);
-    }).sort(byKickoff).map(ev=>renderGameCard(ev,'NCAAF')).filter(Boolean);
-  }
+  // Tri chronologique par date/heure de début
+  items.sort((a,b)=> a.date - b.date);
 
-  const html = [
-    renderSection('NFL', 'National Football League', nflCards),
-    renderSection('MLB', 'Ligue Majeure de Baseball', mlbCards),
-    renderSection('NCAAF TOP 25', 'Football Universitaire', ncaafCards),
-    renderGolf(golf)
-  ].join('');
-
-  document.getElementById('content').innerHTML = html;
+  const rail = document.getElementById('rail');
+  const emptyMsg = document.getElementById('empty-msg');
   document.getElementById('loading').style.display = 'none';
+
+  if(!items.length){
+    rail.innerHTML = '';
+    emptyMsg.style.display = 'flex';
+    return;
+  }
+  emptyMsg.style.display = 'none';
+
+  // Dupliquer la séquence pour un défilement continu sans coupure
+  const sequenceHTML = items.map(i=>i.html).join('');
+  rail.innerHTML = sequenceHTML + sequenceHTML;
 }
 
-// ---------- AUTO-SCROLL ----------
-let scrollPos = 0;
-let direction = 1;
-let paused = false;
+// ---------- AUTO-SCROLL HORIZONTAL CONTINU ----------
+let offset = 0;
 let lastTs = null;
+let halfWidth = 0;
+
+function recomputeHalfWidth(){
+  const rail = document.getElementById('rail');
+  halfWidth = rail.scrollWidth / 2;
+}
 
 function tick(ts){
-  const track = document.getElementById('track');
-  const viewport = document.getElementById('viewport');
-  const maxScroll = track.scrollHeight - viewport.clientHeight;
+  const rail = document.getElementById('rail');
+  if(rail.children.length){
+    if(halfWidth === 0) recomputeHalfWidth();
+    if(lastTs === null) lastTs = ts;
+    const dt = (ts - lastTs) / 1000;
+    lastTs = ts;
 
-  if(lastTs === null) lastTs = ts;
-  const dt = (ts - lastTs) / 1000;
-  lastTs = ts;
-
-  if(maxScroll > 0 && !paused){
-    scrollPos += direction * SCROLL_PX_PER_SEC * dt;
-    if(scrollPos >= maxScroll){
-      scrollPos = maxScroll;
-      pauseThenReverse(-1);
-    } else if(scrollPos <= 0){
-      scrollPos = 0;
-      pauseThenReverse(1);
+    offset += PIXELS_PER_SEC * dt;
+    if(halfWidth > 0 && offset >= halfWidth){
+      offset -= halfWidth;
     }
-    track.style.transform = `translateY(${-scrollPos}px)`;
+    rail.style.transform = `translateX(${-offset}px)`;
+  } else {
+    lastTs = ts;
   }
   requestAnimationFrame(tick);
 }
-
-function pauseThenReverse(newDir){
-  paused = true;
-  setTimeout(()=>{ direction = newDir; paused = false; }, PAUSE_AT_ENDS_MS);
-}
-
 requestAnimationFrame(tick);
 
+window.addEventListener('resize', ()=>{ halfWidth = 0; });
+
 // ---------- BOOT ----------
-loadAll();
-setInterval(loadAll, REFRESH_MS);
+loadAll().then(()=>{ halfWidth = 0; });
+setInterval(()=>{ loadAll().then(()=>{ halfWidth = 0; }); }, REFRESH_MS);
 </script>
 </body>
 </html>
