@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d12;
+    --panel:#12161d;
+    --panel-2:#171c25;
+    --line:#232a35;
+    --amber:#f5a623;
+    --amber-dim:#8a6a2c;
+    --live:#ff4d4f;
+    --text:#eef1f5;
+    --text-dim:#8b96a5;
+    --teal:#2dd4bf;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    height:100%;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow:hidden;
+  }
+  /* Top bar */
+  #topbar{
+    position:fixed; top:0; left:0; right:0; height:9vh; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 3vw;
+    background:linear-gradient(180deg, #0d1117 0%, #0a0d12 100%);
+    border-bottom:2px solid var(--line);
+    box-shadow:0 4px 20px rgba(0,0,0,.5);
+  }
+  #topbar .brand{
+    font-family:'Teko',sans-serif;
+    font-weight:700;
+    font-size:4.2vh;
+    letter-spacing:0.04em;
+    color:var(--text);
+  }
+  #topbar .brand span{ color:var(--amber); }
+  #clock{
+    font-family:'Teko',sans-serif;
+    font-size:4.2vh;
+    font-weight:500;
+    color:var(--text-dim);
+    letter-spacing:0.03em;
+  }
+  #status-dot{
+    display:inline-block; width:0.9vh; height:0.9vh; border-radius:50%;
+    background:var(--teal); margin-right:1vh; box-shadow:0 0 8px var(--teal);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+  /* Scroll viewport */
+  #viewport{
+    position:absolute; top:9vh; left:0; right:0; bottom:0;
+    overflow:hidden;
+  }
+  #track{
+    position:absolute; top:0; left:0; width:100%;
+    will-change: transform;
+  }
+
+  .section-header{
+    display:flex; align-items:baseline; gap:1.2vh;
+    padding:2.4vh 3vw 1vh 3vw;
+  }
+  .section-header .tag{
+    font-family:'Teko',sans-serif; font-weight:600;
+    font-size:3.6vh; letter-spacing:0.08em; color:var(--amber);
+    text-transform:uppercase;
+  }
+  .section-header .sub{
+    font-size:1.6vh; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.12em;
+  }
+  .section-header::after{
+    content:""; flex:1; height:1px; background:var(--line); margin-left:1vh;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1.4vh;
+    padding:0 3vw 1vh 3vw;
+  }
+  .grid.golf{ grid-template-columns: 1fr; }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:1.6vh 2vh;
+    position:relative;
+    overflow:hidden;
+  }
+  .card.live{
+    border-color:var(--amber-dim);
+    background:linear-gradient(135deg, var(--panel) 60%, #1c1408 100%);
+  }
+  .card .meta{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:1.5vh; color:var(--text-dim); text-transform:uppercase;
+    letter-spacing:0.08em; margin-bottom:1vh;
+  }
+  .card .meta .live-tag{
+    color:var(--live); font-weight:700; display:flex; align-items:center; gap:0.6vh;
+  }
+  .card .meta .live-tag .dot{
+    width:0.8vh; height:0.8vh; border-radius:50%; background:var(--live);
+    animation:pulse 1.4s infinite;
+  }
+  .team-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0.5vh 0;
+  }
+  .team-row + .team-row{ border-top:1px solid var(--line); margin-top:0.5vh; padding-top:1vh; }
+  .team-left{ display:flex; align-items:center; gap:1.2vh; min-width:0; }
+  .team-left img{
+    width:4.4vh; height:4.4vh; object-fit:contain;
+    filter:drop-shadow(0 0 4px rgba(0,0,0,.6));
+  }
+  .team-name{
+    font-size:2vh; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .team-rank{
+    color:var(--amber); font-size:1.5vh; font-weight:700; margin-right:0.4vh;
+  }
+  .team-score{
+    font-family:'Teko',sans-serif; font-size:3.4vh; font-weight:600;
+    min-width:5vh; text-align:right;
+  }
+  .team-row.winner .team-score{ color:var(--amber); }
+  .team-row.loser .team-name, .team-row.loser .team-score{ color:var(--text-dim); }
+
+  .empty{
+    padding:2vh 3vw; color:var(--text-dim); font-size:1.8vh; font-style:italic;
+  }
+
+  /* Golf */
+  .golf-list{ background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .golf-row{
+    display:grid; grid-template-columns: 5vh 1fr 8vh 8vh; align-items:center;
+    padding:1.2vh 2vh; font-size:2vh;
+    border-bottom:1px solid var(--line);
+  }
+  .golf-row:last-child{ border-bottom:none; }
+  .golf-row .pos{ color:var(--amber); font-family:'Teko',sans-serif; font-size:2.6vh; font-weight:600; }
+  .golf-row .player{ font-weight:600; }
+  .golf-row .thru{ color:var(--text-dim); text-align:right; font-size:1.7vh; }
+  .golf-row .score{ font-family:'Teko',sans-serif; font-size:2.8vh; text-align:right; font-weight:600; }
+  .golf-row .score.under{ color:var(--teal); }
+  .golf-row .score.over{ color:var(--live); }
+
+  #loading{
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    background:var(--bg); z-index:50; flex-direction:column; gap:2vh;
+  }
+  #loading .spin{
+    width:5vh; height:5vh; border:0.5vh solid var(--line); border-top-color:var(--amber);
+    border-radius:50%; animation:spin 1s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  #loading .msg{ color:var(--text-dim); font-size:1.8vh; letter-spacing:0.1em; text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="brand">SPORTS<span>BOARD</span></div>
+  <div><span id="status-dot"></span></div>
+  <div id="clock">--:--</div>
+</div>
+
+<div id="viewport">
+  <div id="track">
+    <div id="content"></div>
+  </div>
+</div>
+
+<div id="loading"><div class="spin"></div><div class="msg">Chargement des scores…</div></div>
+
+<script>
+// ---------- CONFIG ----------
+const REFRESH_MS = 60000;      // refresh data every 60s
+const SCROLL_PX_PER_SEC = 28;  // auto-scroll speed
+const PAUSE_AT_ENDS_MS = 2500; // pause briefly at top/bottom
+
+const ENDPOINTS = {
+  nfl:   'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',
+  mlb:   'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard',
+  ncaaf: 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200',
+  golf:  'https://site.api.espn.com/apis/site/v2/sports/golf/pga/scoreboard'
+};
+
+function fmtClock(){
+  const d = new Date();
+  return d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+}
+setInterval(()=>{ document.getElementById('clock').textContent = fmtClock(); }, 1000);
+document.getElementById('clock').textContent = fmtClock();
+
+async function fetchJSON(url){
+  try{
+    const res = await fetch(url, {cache:'no-store'});
+    if(!res.ok) throw new Error(res.status);
+    return await res.json();
+  }catch(e){
+    console.error('fetch failed', url, e);
+    return null;
+  }
+}
+
+function logoImg(url, alt){
+  return `<img src="${url||''}" alt="" onerror="this.style.visibility='hidden'">`;
+}
+
+function renderGameCard(ev, sportKey){
+  const comp = ev.competitions && ev.competitions[0];
+  if(!comp) return '';
+  const competitors = comp.competitors || [];
+  const home = competitors.find(c=>c.homeAway==='home') || competitors[0];
+  const away = competitors.find(c=>c.homeAway==='away') || competitors[1];
+  if(!home || !away) return '';
+
+  const status = comp.status || {};
+  const state = status.type ? status.type.state : 'pre'; // pre, in, post
+  const isLive = state === 'in';
+  const isFinal = state === 'post';
+  let statusText = '';
+  if(state === 'pre'){
+    statusText = ev.date ? new Date(ev.date).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : '';
+  } else if(isLive){
+    statusText = (status.type && status.type.shortDetail) ? status.type.shortDetail : 'EN DIRECT';
+  } else {
+    statusText = 'FINAL';
+  }
+
+  const homeScore = parseInt(home.score||0,10);
+  const awayScore = parseInt(away.score||0,10);
+  const homeWin = isFinal && homeScore > awayScore;
+  const awayWin = isFinal && awayScore > homeScore;
+
+  function rankTag(c){
+    const r = c.curatedRank && c.curatedRank.current;
+    if(r && r <= 25) return `<span class="team-rank">#${r}</span>`;
+    return '';
+  }
+
+  function teamRow(c, isWinner, isLoser){
+    const team = c.team || {};
+    const logo = team.logo || (team.logos && team.logos[0] && team.logos[0].href) || '';
+    const name = team.shortDisplayName || team.displayName || team.name || '?';
+    const score = (state==='pre') ? '' : (c.score ?? '0');
+    return `<div class="team-row ${isWinner?'winner':''} ${isLoser?'loser':''}">
+      <div class="team-left">${logoImg(logo)}${rankTag(c)}<span class="team-name">${name}</span></div>
+      <div class="team-score">${score}</div>
+    </div>`;
+  }
+
+  return `<div class="card ${isLive?'live':''}">
+    <div class="meta">
+      <span>${sportKey}</span>
+      <span class="${isLive?'live-tag':''}">${isLive?'<span class="dot"></span>':''}${statusText}</span>
+    </div>
+    ${teamRow(away, awayWin, homeWin)}
+    ${teamRow(home, homeWin, awayWin)}
+  </div>`;
+}
+
+function renderSection(label, sub, eventsHTML, gridClass=''){
+  const body = eventsHTML.length
+    ? `<div class="grid ${gridClass}">${eventsHTML.join('')}</div>`
+    : `<div class="empty">Aucun match programmé actuellement.</div>`;
+  return `<div class="section-header"><span class="tag">${label}</span><span class="sub">${sub}</span></div>${body}`;
+}
+
+function renderGolf(data){
+  if(!data || !data.events || !data.events.length){
+    return renderSection('GOLF', 'PGA TOUR', []);
+  }
+  const ev = data.events[0];
+  const comp = ev.competitions && ev.competitions[0];
+  let competitors = (comp && comp.competitors) || [];
+  competitors = competitors.slice().sort((a,b)=>{
+    const oa = a.order ?? 999, ob = b.order ?? 999;
+    return oa - ob;
+  }).slice(0, 10);
+
+  if(!competitors.length){
+    return renderSection('GOLF', ev.name || 'PGA TOUR', []);
+  }
+
+  const rows = competitors.map(c=>{
+    const athlete = (c.athlete && c.athlete.displayName) || 'Joueur';
+    const scoreObj = (c.statistics && c.statistics.find(s=>s.name==='scoreToPar')) || null;
+    let scoreDisplay = c.score !== undefined ? c.score : (scoreObj ? scoreObj.displayValue : 'E');
+    if(scoreDisplay === 0 || scoreDisplay === '0') scoreDisplay = 'E';
+    const numeric = typeof scoreDisplay === 'string' ? parseInt(scoreDisplay,10) : scoreDisplay;
+    const cls = numeric < 0 ? 'under' : (numeric > 0 ? 'over' : '');
+    const pos = c.status && c.status.position ? c.status.position.displayName : '-';
+    const thru = c.status && c.status.thru ? `THRU ${c.status.thru}` : (c.status && c.status.displayValue) || '';
+    return `<div class="golf-row">
+      <div class="pos">${pos}</div>
+      <div class="player">${athlete}</div>
+      <div class="thru">${thru}</div>
+      <div class="score ${cls}">${scoreDisplay}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="section-header"><span class="tag">GOLF</span><span class="sub">${ev.name || 'PGA TOUR'}</span></div>
+    <div class="golf-list">${rows}</div>`;
+}
+
+async function loadAll(){
+  const [nfl, mlb, ncaaf, golf] = await Promise.all([
+    fetchJSON(ENDPOINTS.nfl),
+    fetchJSON(ENDPOINTS.mlb),
+    fetchJSON(ENDPOINTS.ncaaf),
+    fetchJSON(ENDPOINTS.golf)
+  ]);
+
+  function byKickoff(a, b){
+    return new Date(a.date) - new Date(b.date);
+  }
+
+  const nflEvents = nfl && nfl.events ? nfl.events.slice().sort(byKickoff) : [];
+  const mlbEvents = mlb && mlb.events ? mlb.events.slice().sort(byKickoff) : [];
+  const nflCards = nflEvents.map(ev=>renderGameCard(ev,'NFL')).filter(Boolean);
+  const mlbCards = mlbEvents.map(ev=>renderGameCard(ev,'MLB')).filter(Boolean);
+
+  let ncaafCards = [];
+  if(ncaaf && ncaaf.events){
+    ncaafCards = ncaaf.events.filter(ev=>{
+      const comp = ev.competitions && ev.competitions[0];
+      if(!comp) return false;
+      const competitors = comp.competitors || [];
+      return competitors.some(c => c.curatedRank && c.curatedRank.current && c.curatedRank.current <= 25);
+    }).sort(byKickoff).map(ev=>renderGameCard(ev,'NCAAF')).filter(Boolean);
+  }
+
+  const html = [
+    renderSection('NFL', 'National Football League', nflCards),
+    renderSection('MLB', 'Ligue Majeure de Baseball', mlbCards),
+    renderSection('NCAAF TOP 25', 'Football Universitaire', ncaafCards),
+    renderGolf(golf)
+  ].join('');
+
+  document.getElementById('content').innerHTML = html;
+  document.getElementById('loading').style.display = 'none';
+}
+
+// ---------- AUTO-SCROLL ----------
+let scrollPos = 0;
+let direction = 1;
+let paused = false;
+let lastTs = null;
+
+function tick(ts){
+  const track = document.getElementById('track');
+  const viewport = document.getElementById('viewport');
+  const maxScroll = track.scrollHeight - viewport.clientHeight;
+
+  if(lastTs === null) lastTs = ts;
+  const dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+
+  if(maxScroll > 0 && !paused){
+    scrollPos += direction * SCROLL_PX_PER_SEC * dt;
+    if(scrollPos >= maxScroll){
+      scrollPos = maxScroll;
+      pauseThenReverse(-1);
+    } else if(scrollPos <= 0){
+      scrollPos = 0;
+      pauseThenReverse(1);
+    }
+    track.style.transform = `translateY(${-scrollPos}px)`;
+  }
+  requestAnimationFrame(tick);
+}
+
+function pauseThenReverse(newDir){
+  paused = true;
+  setTimeout(()=>{ direction = newDir; paused = false; }, PAUSE_AT_ENDS_MS);
+}
+
+requestAnimationFrame(tick);
+
+// ---------- BOOT ----------
+loadAll();
+setInterval(loadAll, REFRESH_MS);
+</script>
+</body>
+</html>
